@@ -424,7 +424,6 @@ namespace kir {
 					const char c = in[digit_count];
 					if (c == '\0') break;
 					if (!is_digit(c)) {
-						std::cout << static_cast<uint32_t>(in[digit_count]) << std::endl;
 						return false;
 					}
 				}

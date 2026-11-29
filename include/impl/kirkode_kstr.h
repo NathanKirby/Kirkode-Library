@@ -59,6 +59,20 @@ namespace kir {
 		 */
 		kstr(const char* v) noexcept;
 
+		/** 
+		 * \brief Constructs a copy of another kstr.
+		 * 
+		 * \param other: The kstr to copy.
+		*/
+		kstr(const kstr& other) noexcept;
+
+		/** 
+		 * \brief Moves another kstr to this one.
+		 * 
+		 * \param other: The kstr to move.
+		*/
+		kstr(kstr&& other) noexcept;
+
 		/**
 		 * \brief Destructor. Releases any owned buffer.
 		 */
@@ -244,6 +258,9 @@ namespace kir {
 		 * \return A kstr that is already marked invalid and contains no data.
 		 */
 		static kstr return_invalid() noexcept;
+	public:
+		kstr& operator=(const kstr& other) noexcept;
+		kstr& operator=(kstr&& other) noexcept;
 	public:
 		char operator[](const kir::size index) const noexcept;
 		bool operator==(const kstr& other) const noexcept;

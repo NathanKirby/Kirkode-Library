@@ -124,7 +124,7 @@ namespace kir {
 		 */
 		template <typename int_type>
 		[[nodiscard("kir::bin::unpack_int_at_r() is pointless without use of its return value.")]]
-		int_type unpack_int_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr);
+		int_type unpack_int_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr) noexcept;
 
 		/**
 		 * \brief Reads an integer from a buffer, returns it, and advances the offset.
@@ -524,7 +524,7 @@ namespace kir {
 			return true;
 		}
 		template <typename int_type>
-		int_type unpack_int_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr) noexcept {
+		int_type unpack_int_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success) noexcept {
 			int_type out = int_type{};
 			if (!unpack_int_at<int_type>(buffer, offset, out)) {
 				if (out_success) *out_success = false;
@@ -534,7 +534,7 @@ namespace kir {
 			return out;
 		}
 		template <typename int_type>
-		int_type unpack_int_at_r(size_t & offset, const kir::bytes & buffer, bool* out_success = nullptr) noexcept {
+		int_type unpack_int_at_r(size_t & offset, const kir::bytes & buffer, bool* out_success) noexcept {
 			int_type out = int_type{};
 			if (!unpack_int_at<int_type>(buffer, offset, out)) {
 				if (out_success) *out_success = false;
@@ -569,14 +569,14 @@ namespace kir {
 			offset += sizeof(int_type);
 			return out;
 		}
-		template <typename float_type = float>
+		template <typename float_type>
 		bool pack_float_at(kir::bytes& buffer, const size_t offset, const float_type value) noexcept {
 			static_assert(std::is_floating_point<float_type>::value, "kir::bin::pack_float_at() only supports floating point types!");
 			if (offset + sizeof(float_type) > buffer.size()) return false;
 			std::memcpy(&buffer[offset], &value, sizeof(float_type));
 			return true;
 		}
-		template <typename float_type = float>
+		template <typename float_type>
 		bool pack_float_at(size_t& offset, kir::bytes& buffer, const float_type value) noexcept {
 			if (!pack_float_at<float_type>(buffer, offset, value)) {
 				return false;
@@ -584,7 +584,7 @@ namespace kir {
 			offset += sizeof(float_type);
 			return true;
 		}
-		template <typename float_type = float>
+		template <typename float_type>
 		bool pack_float(kir::bytes& buffer, const float_type value) noexcept {
 			static_assert(std::is_floating_point<float_type>::value, "kir::bin::pack_float() only supports floating point types!");
 			const size_t old_size = buffer.size();
@@ -595,14 +595,14 @@ namespace kir {
 			std::memcpy(&buffer[old_size], &value, sizeof(float_type));
 			return true;
 		}
-		template <typename float_type = float>
+		template <typename float_type>
 		bool unpack_float_at(const kir::bytes& buffer, const size_t offset, float_type& out) noexcept {
 			static_assert(std::is_floating_point<float_type>::value, "kir::bin::unpack_float_at() only supports floating point types!");
 			if (offset + sizeof(float_type) > buffer.size()) return false;
 			std::memcpy(&out, buffer.data() + offset, sizeof(float_type));
 			return true;
 		}
-		template <typename float_type = float>
+		template <typename float_type>
 		bool unpack_float_at(size_t& offset, const kir::bytes& buffer, float_type& out) noexcept {
 			if (!unpack_float_at<float_type>(buffer, offset, out)) {
 				return false;
@@ -610,8 +610,8 @@ namespace kir {
 			offset += sizeof(float_type);
 			return true;
 		}
-		template <typename float_type = float>
-		float_type unpack_float_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr) noexcept {
+		template <typename float_type>
+		float_type unpack_float_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success) noexcept {
 			float_type out = float_type{};
 			if (!unpack_float_at<float_type>(buffer, offset, out)) {
 				if (out_success) *out_success = false;
@@ -620,8 +620,8 @@ namespace kir {
 			if (out_success) *out_success = true;
 			return out;
 		}
-		template <typename float_type = float>
-		float_type unpack_float_at_r(size_t& offset, const kir::bytes& buffer, bool* out_success = nullptr) noexcept {
+		template <typename float_type>
+		float_type unpack_float_at_r(size_t& offset, const kir::bytes& buffer, bool* out_success) noexcept {
 			float_type out = float_type{};
 			if (!unpack_float_at<float_type>(buffer, offset, out)) {
 				if (out_success) *out_success = false;
@@ -631,7 +631,7 @@ namespace kir {
 			if (out_success) *out_success = true;
 			return out;
 		}
-		template <typename float_type = float>
+		template <typename float_type>
 		float_type unpack_float_at_e(const kir::bytes& buffer, const size_t offset) {
 			static_assert(std::is_floating_point<float_type>::value, "kir::bin::unpack_float_at_e() only supports floating point types!");
 			if (offset + sizeof(float_type) > buffer.size()) throw std::invalid_argument("Buffer too small!");
@@ -639,13 +639,13 @@ namespace kir {
 			std::memcpy(&out, buffer.data() + offset, sizeof(float_type));
 			return out;
 		}
-		template <typename float_type = float>
+		template <typename float_type>
 		float_type unpack_float_at_e(size_t& offset, const kir::bytes& buffer) {
 			const float_type out = unpack_float_at_e<float_type>(buffer, offset);
 			offset += sizeof(float_type);
 			return out;
 		}
-		template <typename size_type = uint16_t>
+		template <typename size_type>
 		bool pack_str_at(kir::bytes& buffer, const size_t offset, const std::string& str) noexcept {
 			static_assert(std::is_integral<size_type>::value, "kir::bin::pack_str_at() only supports unsigned integral types!");
 			static_assert(!std::is_signed<size_type>::value, "kir::bin::pack_str_at() only supports unsigned integral types!");
@@ -656,7 +656,7 @@ namespace kir {
 			std::memcpy(buffer.data() + offset + sizeof(size_type), str.data(), len);
 			return true;
 		}
-		template <typename size_type = uint16_t>
+		template <typename size_type>
 		bool pack_str_at(size_t& offset, kir::bytes& buffer, const std::string& str) noexcept {
 			if (!pack_str_at<size_type>(buffer, offset, str)) {
 				return false;
@@ -664,7 +664,7 @@ namespace kir {
 			offset += sizeof(size_type) + str.size();
 			return true;
 		}
-		template <typename size_type = uint16_t>
+		template <typename size_type>
 		bool pack_str(kir::bytes& buffer, const std::string& str) noexcept {
 			static_assert(std::is_integral<size_type>::value, "kir::bin::pack_str() only supports unsigned integral types!");
 			static_assert(!std::is_signed<size_type>::value, "kir::bin::pack_str() only supports unsigned integral types!");
@@ -677,7 +677,7 @@ namespace kir {
 			std::memcpy(buffer.data() + buffer_len + sizeof(size_type), str.data(), len);
 			return true;
 		}
-		template <typename size_type = uint16_t>
+		template <typename size_type>
 		bool unpack_str_at(const kir::bytes& buffer, const size_t offset, std::string& out) noexcept {
 			static_assert(std::is_integral<size_type>::value, "kir::bin::unpack_str_at() only supports integral types!");
 			static_assert(!std::is_signed<size_type>::value, "kir::bin::unpack_str_at() only supports unsigned types!");
@@ -690,7 +690,7 @@ namespace kir {
 			catch (...) { return false; }
 			return true;
 		}
-		template <typename size_type = uint16_t>
+		template <typename size_type>
 		bool unpack_str_at(size_t& offset, const kir::bytes& buffer, std::string& out) noexcept {
 			if (!unpack_str_at<size_type>(buffer, offset, out)) {
 				return false;
@@ -710,7 +710,7 @@ namespace kir {
 			return true;
 		}
 		template <typename class_type>
-		bool unpack_class_at(size_t& offset, const kir::bytes& buffer, class_type& out, const size_t size_override = 0) noexcept {
+		bool unpack_class_at(size_t& offset, const kir::bytes& buffer, class_type& out, const size_t size_override) noexcept {
 			static_assert(std::is_class<class_type>::value, "kir::bin::unpack_class_at() only accepts class or struct types!");
 			static_assert(std::is_trivially_copyable<class_type>::value, "kir::bin::unpack_class_at() only accepts types that are trivially copyable!");
 			static_assert(std::is_standard_layout<class_type>::value, "kir::bin::unpack_class_at() only accepts types with a standard layout!");

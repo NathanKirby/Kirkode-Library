@@ -125,7 +125,7 @@ namespace kir {
 
 namespace kir {
 	namespace ran {
-		template<typename int_type = uint32_t>
+		template<typename int_type>
 		int_type random_int() noexcept {
 			static_assert(std::is_integral<int_type>::value, "kir::ran::random_int() only supports integral types!");
 			if K_IF_CONSTEXPR (std::is_signed<int_type>::value) {
@@ -143,7 +143,7 @@ namespace kir {
 				return static_cast<int_type>(dist(get_engine()));
 			}
 		}
-		template<typename int_type = uint32_t>
+		template<typename int_type>
 		int_type random_int(const int_type max) noexcept {
 			static_assert(std::is_integral<int_type>::value, "kir::ran::random_int() only supports integral types!");
 			if K_IF_CONSTEXPR (std::is_signed<int_type>::value) {
@@ -161,7 +161,7 @@ namespace kir {
 				return static_cast<int_type>(dist(get_engine()));
 			}
 		}
-		template<typename int_type = uint32_t>
+		template<typename int_type>
 		int_type random_int(const int_type min, const int_type max) noexcept {
 			static_assert(std::is_integral<int_type>::value, "kir::ran::random_int() only supports integral types!");
 			if K_IF_CONSTEXPR (std::is_signed<int_type>::value) {
@@ -173,7 +173,7 @@ namespace kir {
 				return static_cast<int_type>(dist(get_engine()));
 			}
 		}
-		template<typename float_type = float>
+		template<typename float_type>
 		float_type random_float() noexcept {
 			static_assert(std::is_floating_point<float_type>::value, "kir::ran::random_float() only supports floating point types!");
 			std::uniform_real_distribution<double> dist(
@@ -182,7 +182,7 @@ namespace kir {
 			);
 			return static_cast<float_type>(dist(get_engine()));
 		}
-		template<typename float_type = float>
+		template<typename float_type>
 		float_type random_float(const float_type max) noexcept {
 			static_assert(std::is_floating_point<float_type>::value, "kir::ran::random_float() only supports floating point types!");
 			std::uniform_real_distribution<double> dist(
@@ -191,7 +191,7 @@ namespace kir {
 			);
 			return static_cast<float_type>(dist(get_engine()));
 		}
-		template<typename float_type = float>
+		template<typename float_type>
 		float_type random_float(const float_type min, const float_type max) noexcept {
 			static_assert(std::is_floating_point<float_type>::value, "kir::ran::random_float() only supports floating point types!");
 			std::uniform_real_distribution<double> dist(min, max);

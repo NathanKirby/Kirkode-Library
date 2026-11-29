@@ -1,6 +1,6 @@
 #include "impl/kirkode_poll.h"
 
-static_assert(KIR_VERSION_MAJOR == 2 && KIR_VERSION_MINOR == 8, "Library version mismatch between source and kirkode.h");
+static_assert(KIR_VERSION_MAJOR == 2 && KIR_VERSION_MINOR == 9, "Library version mismatch between source and kirkode.h");
 
 // Constructors
 namespace kir {

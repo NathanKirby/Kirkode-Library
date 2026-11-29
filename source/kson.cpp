@@ -5,7 +5,7 @@
 
 #include <cctype> // std::isalpha, std::isdigit
 
-static_assert(KIR_VERSION_MAJOR == 2 && KIR_VERSION_MINOR == 8, "Library version mismatch between source and kirkode.h");
+static_assert(KIR_VERSION_MAJOR == 2 && KIR_VERSION_MINOR == 9, "Library version mismatch between source and kirkode.h");
 
 // Constructors
 namespace kir {
@@ -81,8 +81,8 @@ namespace kir {
 		out.clear();
 		for (const kson_member& member : members) {
 			std::string expectedTypeStr, contentSizeStr;
-			if (!str::convert_from_enum(member.expected_type, expectedTypeStr)) return false;
-			if (!str::convert_from_int(member.content_size, contentSizeStr)) return false;
+			if (!str::int_to_str(member.expected_type, expectedTypeStr)) return false;
+			if (!str::int_to_str(member.content_size, contentSizeStr)) return false;
 			out.push_back('|');
 			out.insert(out.end(), member.name.begin(), member.name.end());
 			out.push_back(',');

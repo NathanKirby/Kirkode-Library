@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <type_traits>
 
-static_assert(KIR_VERSION_MAJOR == 2 && KIR_VERSION_MINOR == 8, "Library version mismatch between source and kirkode.h");
+static_assert(KIR_VERSION_MAJOR == 2 && KIR_VERSION_MINOR == 9, "Library version mismatch between source and kirkode.h");
 
 // Internal
 namespace kir {
@@ -54,6 +54,26 @@ namespace kir {
 				_valid = false;
 			}
 		}
+	}
+	kstr::kstr(const kstr& other) noexcept : _valid(other._valid) {
+		if (!_valid || other._len == 0) return;
+		if (!reallocate(other._capacity)) {
+			_valid = false;
+			return;
+		}
+		std::memcpy(_data, other._data, other._len);
+		_len = other._len;
+	}
+	kstr::kstr(kstr&& other) noexcept
+		: _valid(other._valid)
+		, _data(other._data)
+		, _len(other._len)
+		, _capacity(other._capacity)
+	{
+		other._valid = true;
+		other._data = nullptr;
+		other._len = 0;
+		other._capacity = 0;
 	}
 	kstr::~kstr() noexcept {
 		if (_data) _allocator.deallocate(_data, _capacity);
@@ -127,7 +147,7 @@ namespace kir {
 		return true;
 	}
 	bool kstr::push_back(const kstr& input) noexcept {
-		if (!input.empty()) return false;
+		if (input.empty()) return false;
 		const kir::size newLen = _len + input.size();
 		if (newLen > _capacity) {
 			if (!reallocate(newLen)) {
@@ -166,13 +186,38 @@ namespace kir {
 
 // Operators
 namespace kir {
+	kstr& kstr::operator=(const kstr& other) noexcept {
+		if (this == &other) return *this;
+		deallocate();
+		_valid = other._valid;
+		if (!_valid || other._len == 0) return *this;
+		if (!reallocate(other._capacity)) {
+			_valid = false;
+			return *this;
+		}
+		std::memcpy(_data, other._data, other._len);
+		_len = other._len;
+		return *this;
+	}
+	kstr& kstr::operator=(kstr&& other) noexcept {
+		if (this == &other) return *this;
+		deallocate();
+		_valid = other._valid;
+		_data = other._data;
+		_len = other._len;
+		_capacity = other._capacity;
+		other._valid = true;
+		other._data = nullptr;
+		other._len = 0;
+		other._capacity = 0;
+		return *this;
+	}
 	char kstr::operator[](const kir::size index) const noexcept {
-		if (index > _len) return '\0';
+		if (index >= _len) return '\0';
 		return _data[index];
 	}
 	bool kstr::operator==(const kstr& other) const noexcept {
 		if (_len != other.size()) return false;
-		if (_capacity != other.capacity()) return false;
 		for (kir::size i = 0; i < _len; ++i) {
 			if (_data[i] != other[i]) return false;
 		}
@@ -180,7 +225,6 @@ namespace kir {
 	}
 	bool kstr::operator!=(const kstr& other) const noexcept {
 		if (_len != other.size()) return true;
-		if (_capacity != other.capacity()) return true;
 		for (kir::size i = 0; i < _len; ++i) {
 			if (_data[i] != other[i]) return true;
 		}

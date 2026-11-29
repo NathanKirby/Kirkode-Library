@@ -4,9 +4,9 @@
 #include <vector>
 
 #define KIR_VERSION_MAJOR 2
-#define KIR_VERSION_MINOR 8
+#define KIR_VERSION_MINOR 9
 #define KIR_VERSION_PATCH 0
-#define KIR_VERSION_STRING "2.8"
+#define KIR_VERSION_STRING "2.9"
 
 #ifdef _MSVC_LANG
 #define KIR_CPP_STD _MSVC_LANG
