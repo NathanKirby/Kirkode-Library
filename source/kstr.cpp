@@ -189,6 +189,9 @@ namespace kir {
 	void kstr::operator+=(const kstr& other) noexcept {
 		push_back(other);
 	}
+	kstr::operator std::string() const noexcept {
+		return string();
+	}
 	kstr& kstr::operator<<(const char* input) noexcept {
 		size_t size = 0;
 		while (input[size] != '\0' && size < (std::numeric_limits<kir::size>::max)()) {
@@ -278,6 +281,9 @@ namespace kir {
 // Getters
 namespace kir {
 	const char* kstr::data() const noexcept {
+		return _data;
+	}
+	char* kstr::data() noexcept {
 		return _data;
 	}
 	bool kstr::empty() const noexcept {

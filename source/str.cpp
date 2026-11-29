@@ -33,25 +33,25 @@ namespace kir {
 namespace kir {
 	namespace str {
 		bool is_digit(const char c) noexcept {
-			return static_cast<uint8_t>(c) >= 48 && static_cast<uint8_t>(c) <= 57;
+			return (c >= '0' && c <= '9');
 		}
 		bool is_uppercase_letter(const char c) noexcept {
-			return static_cast<uint8_t>(c) >= 65 && static_cast<uint8_t>(c) <= 90;
+			return (c >= 'A' && c <= 'Z');
 		}
 		bool is_lowercase_letter(const char c) noexcept {
-			return static_cast<uint8_t>(c) >= 97 && static_cast<uint8_t>(c) <= 122;
+			return (c >= 'a' && c <= 'z');
 		}
 		bool is_letter(const char c) noexcept {
 			return is_lowercase_letter(c) || is_uppercase_letter(c);
 		}
-		char to_uppercase(const char c) noexcept {
+		char to_uppercase_letter(const char c) noexcept {
 			const bool isUppercaseLetter = is_uppercase_letter(c);
 			const bool isLowercaseLetter = is_lowercase_letter(c);
 			if (!isUppercaseLetter && !isLowercaseLetter) return '?';
 			if (isUppercaseLetter) return c;
 			return static_cast<char>(static_cast<uint8_t>(c) - 32);
 		}
-		char to_lowercase(const char c) noexcept {
+		char to_lowercase_letter(const char c) noexcept {
 			const bool isUppercaseLetter = is_uppercase_letter(c);
 			const bool isLowercaseLetter = is_lowercase_letter(c);
 			if (!isUppercaseLetter && !isLowercaseLetter) return '?';
@@ -92,12 +92,169 @@ namespace kir {
 			}
 			return true;
 		}
+		bool split(const std::string& input, const char delimiter, std::vector<std::string>& outParts) noexcept {
+			std::string part;
+			try {
+				for (const char c : input) {
+					if (c == delimiter) {
+						if (!part.empty()) {
+							outParts.push_back(std::move(part));
+							std::string().swap(part);
+						}
+					}
+					else {
+						part.push_back(c);
+					}
+				}
+				if (!part.empty()) {
+					outParts.push_back(std::move(part));
+				}
+			}
+			catch (...) {
+				return false;
+			}
+			return true;
+		}
+		bool split(const std::string& input, const std::string& delimiter, std::vector<std::string>& outParts) noexcept {
+			if (input.empty()) return false;
+			if (delimiter.empty()) return false;
+			const char first = delimiter[0];
+			const size_t inputSize = input.size();
+			const size_t delimiterSize = delimiter.size();
+			if (delimiterSize == 1) {
+				return split(input, first, outParts);
+			}
+			else if (inputSize <= delimiterSize) {
+				try { outParts.push_back(input); }
+				catch (...) { return false; }
+				return true;
+			}
+			std::string part;
+			try {
+				for (size_t i = 0; i < inputSize - delimiterSize; ++i) {
+					const char c = input[i];
+					if (c == first) {
+						bool mismatch = false;
+						for (size_t j = 1; j < delimiterSize; ++j) {
+							if (input[i + j] != delimiter[j]) {
+								mismatch = true;
+								break;
+							}
+						}
+						if (!mismatch) {
+							if (!part.empty()) {
+								outParts.push_back(std::move(part));
+								std::string().swap(part);
+							}
+							i += delimiterSize - 1;
+							continue;
+						}
+					}
+					part.push_back(c);
+				}
+				if (!part.empty()) {
+					outParts.push_back(std::move(part));
+				}
+			}
+			catch (...) {
+				return false;
+			}
+			return true;
+		}
+		bool contains(const std::string& string, const char key) noexcept {
+			for (const char c : string) {
+				if (c == key) return true;
+			}
+			return false;
+		}
+		bool contains(const std::string& string, const std::string& key) noexcept {
+			if (string.empty()) return false;
+			if (key.empty()) return false;
+			const char first = key[0];
+			const size_t stringSize = string.size();
+			const size_t keySize = key.size();
+			if (stringSize < keySize) return false;
+			else if (keySize == 1) return contains(string, first);
+			else if (stringSize == keySize) return (string == key);
+			for (size_t i = 0; i < stringSize - keySize + 1; ++i) {
+				const char c = string[i];
+				if (c == first) {
+					bool mismatch = false;
+					for (size_t j = 1; j < keySize; ++j) {
+						if (string[i + j] != key[j]) {
+							mismatch = true;
+							break;
+						}
+					}
+					if (!mismatch) return true;
+				}
+			}
+			return false;
+		}
+		void to_lowercase(std::string& string) noexcept {
+			for (char& c : string) {
+				if (is_uppercase_letter(c)) {
+					c = to_lowercase_letter(c);
+				}
+			}
+		}
+		std::string to_lowercase(const std::string& input) noexcept {
+			std::string output;
+			try { output.reserve(input.size()); }
+			catch (...) { return output; }
+			for (const char c : input) {
+				if (is_uppercase_letter(c)) {
+					output.push_back(to_lowercase_letter(c));
+				}
+				else {
+					output.push_back(c);
+				}
+			}
+			return output;
+		}
+		void to_uppercase(std::string& string) noexcept {
+			for (char& c : string) {
+				if (is_lowercase_letter(c)) {
+					c = to_uppercase_letter(c);
+				}
+			}
+		}
+		std::string to_uppercase(const std::string& input) noexcept {
+			std::string output;
+			try { output.reserve(input.size()); }
+			catch (...) { return output; }
+			for (const char c : input) {
+				if (is_lowercase_letter(c)) {
+					output.push_back(to_uppercase_letter(c));
+				}
+				else {
+					output.push_back(c);
+				}
+			}
+			return output;
+		}
 	}
 }
 
 // Blacklist/Whitelist Operations
 namespace kir {
 	namespace str {
+		bool add_whitelist(const std::string& whitelist, const uint8_t listId) noexcept {
+			lock.lock();
+			try {
+				if (whitelistMap.find(listId) != whitelistMap.end()) {
+					lock.unlock();
+					return false;
+				}
+				whitelistMap.emplace(listId, whitelist);
+			}
+			catch (...) {
+				lock.unlock();
+				return false;
+			}
+			lock.unlock();
+			return true;
+		}
 		bool add_whitelist(std::string&& whitelist, const uint8_t listId) noexcept {
 			lock.lock();
 			try {
@@ -106,6 +263,22 @@ namespace kir {
 					return false;
 				}
 				whitelistMap.emplace(listId, std::move(whitelist));
+			}
+			catch (...) {
+				lock.unlock();
+				return false;
+			}
+			lock.unlock();
+			return true;
+		}
+		bool add_blacklist(const std::string& blacklist, const uint8_t listId) noexcept {
+			lock.lock();
+			try {
+				if (blacklistMap.find(listId) != blacklistMap.end()) {
+					lock.unlock();
+					return false;
+				}
+				blacklistMap.emplace(listId, blacklist);
 			}
 			catch (...) {
 				lock.unlock();

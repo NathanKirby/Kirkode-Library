@@ -18,6 +18,12 @@
 #endif // __cplusplus
 #endif // _MSVC_LANG
 
+#if KIR_CPP_STD >= 201703L
+#define K_IF_CONSTEXPR constexpr
+#else
+#define K_IF_CONSTEXPR
+#endif // KIR_CPP_STD < 201703L
+
 namespace kir {
 	/**
 	 * \brief Alias for a single raw byte.

@@ -124,4 +124,5 @@
 * 15. Mark all variables which aren't intended to be re-assigned as const (including in function params).
 * 16. Use Snake Case in template function code visible in headers.
 * 17. Use camelCase while in source files.
+* 18. Forward declare template functions for documentation, then define them at a separated section lower in the header.
 */

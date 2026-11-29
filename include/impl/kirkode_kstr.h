@@ -250,6 +250,8 @@ namespace kir {
 		bool operator!=(const kstr& other) const noexcept;
 		void operator+=(const kstr& other) noexcept;
 	public:
+		operator std::string() const noexcept;
+	public:
 		kstr& operator<<(const char* input) noexcept;
 		kstr& operator<<(const char input) noexcept;
 		kstr& operator<<(const std::string& input) noexcept;

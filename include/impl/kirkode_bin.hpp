@@ -47,28 +47,7 @@ namespace kir {
 		 * \return true if the value was written successfully, false if the buffer is too small.
 		 */
 		template <typename int_type>
-		static bool pack_int_at(kir::bytes& buffer, const size_t offset, const int_type value) noexcept {
-			static_assert(std::is_integral<int_type>::value, "kir::bin::pack_int_at() only supports integral types!");
-			static_assert(sizeof(int_type) < 0xFF, "kir::bin::pack_int_at() only supports types smaller than 0xFF!");
-			if (offset + sizeof(int_type) > buffer.size()) return false;
-#if KIR_CPP_STD < 201703L
-			if (std::is_signed<int_type>::value) {
-#else
-			if constexpr (std::is_signed<int_type>::value) {
-#endif
-				using uint_type = typename std::make_unsigned<int_type>::type;
-				const uint_type unsignedValue = static_cast<uint_type>(value);
-				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
-					buffer[offset + i] = static_cast<kir::byte>((unsignedValue >> (i * 8)) & 0xFF);
-				}
-			}
-			else {
-				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
-					buffer[offset + i] = static_cast<kir::byte>((value >> (i * 8)) & 0xFF);
-				}
-			}
-			return true;
-		}
+		bool pack_int_at(kir::bytes& buffer, const size_t offset, const int_type value) noexcept;
 
 		/**
 		 * \brief Writes an integer into a buffer and advances the offset.
@@ -84,13 +63,7 @@ namespace kir {
 		 * \return true if successful, false if the buffer is too small.
 		 */
 		template <typename int_type>
-		static bool pack_int_at(size_t& offset, kir::bytes& buffer, const int_type value) noexcept {
-			if (!pack_int_at<int_type>(buffer, offset, value)) {
-				return false;
-			}
-			offset += sizeof(int_type);
-			return true;
-		}
+		bool pack_int_at(size_t& offset, kir::bytes& buffer, const int_type value) noexcept;
 
 		/**
 		 * \brief Appends an integer to the end of a byte buffer.
@@ -105,31 +78,7 @@ namespace kir {
 		 * \return true if the value was successfully appended, false on allocation failure.
 		 */
 		template <typename int_type>
-		static bool pack_int(kir::bytes& buffer, const int_type value) noexcept {
-			static_assert(std::is_integral<int_type>::value, "kir::bin::pack_int() only supports integral types!");
-			static_assert(sizeof(int_type) < 0xFF, "kir::bin::pack_int() only supports types smaller than 0xFF!");
-			try {
-				buffer.reserve(buffer.size() + sizeof(int_type));
-			}
-			catch (...) { return false; }
-#if KIR_CPP_STD < 201703L
-			if (std::is_signed<int_type>::value) {
-#else
-			if constexpr (std::is_signed<int_type>::value) {
-#endif
-				using uint_type = typename std::make_unsigned<int_type>::type;
-				const uint_type usigned_value = static_cast<uint_type>(value);
-				for (uint8_t i = 0; i < sizeof(uint_type); ++i) {
-					buffer.push_back(static_cast<kir::byte>((usigned_value >> (i * 8)) & 0xFF));
-				}
-			}
-			else {
-				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
-					buffer.push_back(static_cast<kir::byte>((value >> (i * 8)) & 0xFF));
-				}
-			}
-			return true;
-			}
+		bool pack_int(kir::bytes& buffer, const int_type value) noexcept;
 
 		/**
 		 * \brief Reads an integer from a buffer at a specific offset.
@@ -144,28 +93,7 @@ namespace kir {
 		 * \return true if successful, false if the buffer is too small.
 		 */
 		template <typename int_type>
-		static bool unpack_int_at(const kir::bytes& buffer, const size_t offset, int_type& out) noexcept {
-			static_assert(std::is_integral<int_type>::value, "kir::bin::unpack_int_at() only supports integral types!");
-			static_assert(sizeof(int_type) < 0xFF, "kir::bin::unpack_int_at() only supports types smaller than 0xFF!");
-			if (offset + sizeof(int_type) > buffer.size()) return false;
-			out = int_type{};
-#if KIR_CPP_STD < 201703L
-			if (std::is_signed<int_type>::value) {
-#else
-			if constexpr (std::is_signed<int_type>::value) {
-#endif
-				using uint_type = typename std::make_unsigned<int_type>::type;
-				for (uint8_t i = 0; i < sizeof(uint_type); ++i) {
-					out |= static_cast<int_type>(static_cast<uint_type>(buffer[offset + i]) << (8 * i));
-				}
-			}
-			else {
-				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
-					out |= static_cast<int_type>(buffer[offset + i]) << (8 * i);
-				}
-			}
-			return true;
-			}
+		bool unpack_int_at(const kir::bytes& buffer, const size_t offset, int_type& out) noexcept;
 
 		/**
 		 * \brief Reads an integer from a buffer and advances the offset.
@@ -180,13 +108,7 @@ namespace kir {
 		 * \return true if successful, false if the buffer is too small.
 		 */
 		template <typename int_type>
-		static bool unpack_int_at(size_t& offset, const kir::bytes& buffer, int_type& out) noexcept {
-			if (!unpack_int_at<int_type>(buffer, offset, out)) {
-				return false;
-			}
-			offset += sizeof(int_type);
-			return true;
-		}
+		bool unpack_int_at(size_t& offset, const kir::bytes& buffer, int_type& out) noexcept;
 
 		/**
 		 * \brief Reads an integer from a buffer and returns it.
@@ -202,15 +124,7 @@ namespace kir {
 		 */
 		template <typename int_type>
 		[[nodiscard("kir::bin::unpack_int_at_r() is pointless without use of its return value.")]]
-		static int_type unpack_int_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr) noexcept {
-			int_type out = int_type{};
-			if (!unpack_int_at<int_type>(buffer, offset, out)) {
-				if (out_success) *out_success = false;
-				return int_type{};
-			}
-			if (out_success) *out_success = true;
-			return out;
-		}
+		int_type unpack_int_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr);
 
 		/**
 		 * \brief Reads an integer from a buffer, returns it, and advances the offset.
@@ -226,16 +140,7 @@ namespace kir {
 		 */
 		template <typename int_type>
 		[[nodiscard("kir::bin::unpack_int_at_r() is pointless without use of its return value.")]]
-		static int_type unpack_int_at_r(size_t & offset, const kir::bytes & buffer, bool* out_success = nullptr) noexcept {
-			int_type out = int_type{};
-			if (!unpack_int_at<int_type>(buffer, offset, out)) {
-				if (out_success) *out_success = false;
-				return int_type{};
-			}
-			offset += sizeof(int_type);
-			if (out_success) *out_success = true;
-			return out;
-		}
+		int_type unpack_int_at_r(size_t & offset, const kir::bytes & buffer, bool* out_success = nullptr) noexcept;
 
 		/**
 		 * \brief Reads an integer from a buffer or throws on failure.
@@ -252,28 +157,7 @@ namespace kir {
 		 */
 		template <typename int_type>
 		[[nodiscard("kir::bin::unpack_int_at_e() is pointless without use of its return value.")]]
-		static int_type unpack_int_at_e(const kir::bytes& buffer, const size_t offset) {
-			static_assert(std::is_integral<int_type>::value, "kir::bin::unpack_int_at_e() only supports integral types!");
-			static_assert(sizeof(int_type) < 0xFF, "kir::bin::unpack_int_at_e() only supports types smaller than 0xFF!");
-			if (offset + sizeof(int_type) > buffer.size()) throw std::invalid_argument("Buffer too small!");
-			int_type out = int_type{};
-#if KIR_CPP_STD < 201703L
-			if (std::is_signed<int_type>::value) {
-#else
-			if constexpr (std::is_signed<int_type>::value) {
-#endif
-				using uint_type = typename std::make_unsigned<int_type>::type;
-				for (uint8_t i = 0; i < sizeof(uint_type); ++i) {
-					out |= static_cast<int_type>(static_cast<uint_type>(buffer[offset + i]) << (8 * i));
-				}
-			}
-			else {
-				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
-					out |= static_cast<int_type>(buffer[offset + i]) << (8 * i);
-				}
-			}
-			return out;
-			}
+		int_type unpack_int_at_e(const kir::bytes& buffer, const size_t offset);
 
 		/**
 		 * \brief Reads an integer, advances offset, or throws on failure.
@@ -290,11 +174,7 @@ namespace kir {
 		 */
 		template <typename int_type>
 		[[nodiscard("kir::bin::unpack_int_at_e() is pointless without use of its return value.")]]
-		static int_type unpack_int_at_e(size_t& offset, const kir::bytes& buffer) {
-			const int_type out = unpack_int_at_e<int_type>(buffer, offset);
-			offset += sizeof(int_type);
-			return out;
-		}
+		int_type unpack_int_at_e(size_t& offset, const kir::bytes& buffer);
 
 		/**
 		 * \brief Writes a floating-point value into a buffer at a specific offset.
@@ -310,12 +190,7 @@ namespace kir {
 		 * \return true if successful, false if the buffer is too small.
 		 */
 		template <typename float_type = float>
-		static bool pack_float_at(kir::bytes& buffer, const size_t offset, const float_type value) noexcept {
-			static_assert(std::is_floating_point<float_type>::value, "kir::bin::pack_float_at() only supports floating point types!");
-			if (offset + sizeof(float_type) > buffer.size()) return false;
-			std::memcpy(&buffer[offset], &value, sizeof(float_type));
-			return true;
-		}
+		bool pack_float_at(kir::bytes& buffer, const size_t offset, const float_type value) noexcept;
 
 		/**
 		 * \brief Writes a floating-point value into a buffer and advances the offset.
@@ -331,13 +206,7 @@ namespace kir {
 		 * \return true if successful, false if the buffer is too small.
 		 */
 		template <typename float_type = float>
-		static bool pack_float_at(size_t& offset, kir::bytes& buffer, const float_type value) noexcept {
-			if (!pack_float_at<float_type>(buffer, offset, value)) {
-				return false;
-			}
-			offset += sizeof(float_type);
-			return true;
-		}
+		bool pack_float_at(size_t& offset, kir::bytes& buffer, const float_type value) noexcept;
 
 		/**
 		 * \brief Appends a floating-point value to the end of a byte buffer.
@@ -352,16 +221,7 @@ namespace kir {
 		 * \return true if successful, false on allocation failure.
 		 */
 		template <typename float_type = float>
-		static bool pack_float(kir::bytes& buffer, const float_type value) noexcept {
-			static_assert(std::is_floating_point<float_type>::value, "kir::bin::pack_float() only supports floating point types!");
-			const size_t old_size = buffer.size();
-			try {
-				buffer.resize(old_size + sizeof(float_type));
-			}
-			catch (...) { return false; }
-			std::memcpy(&buffer[old_size], &value, sizeof(float_type));
-			return true;
-		}
+		bool pack_float(kir::bytes& buffer, const float_type value) noexcept;
 
 		/**
 		 * \brief Reads a floating-point value from a buffer at a specific offset.
@@ -376,12 +236,7 @@ namespace kir {
 		 * \return true if successful, false if the buffer is too small.
 		 */
 		template <typename float_type = float>
-		static bool unpack_float_at(const kir::bytes& buffer, const size_t offset, float_type& out) noexcept {
-			static_assert(std::is_floating_point<float_type>::value, "kir::bin::unpack_float_at() only supports floating point types!");
-			if (offset + sizeof(float_type) > buffer.size()) return false;
-			std::memcpy(&out, buffer.data() + offset, sizeof(float_type));
-			return true;
-		}
+		bool unpack_float_at(const kir::bytes& buffer, const size_t offset, float_type& out) noexcept;
 
 		/**
 		 * \brief Reads a floating-point value from a buffer and advances the offset.
@@ -396,13 +251,7 @@ namespace kir {
 		 * \return true if successful, false if the buffer is too small.
 		 */
 		template <typename float_type = float>
-		static bool unpack_float_at(size_t& offset, const kir::bytes& buffer, float_type& out) noexcept {
-			if (!unpack_float_at<float_type>(buffer, offset, out)) {
-				return false;
-			}
-			offset += sizeof(float_type);
-			return true;
-		}
+		bool unpack_float_at(size_t& offset, const kir::bytes& buffer, float_type& out) noexcept;
 
 		/**
 		 * \brief Reads a floating-point value from a buffer and returns it.
@@ -418,15 +267,7 @@ namespace kir {
 		 */
 		template <typename float_type = float>
 		[[nodiscard("kir::bin::unpack_float_at_r() is pointless without use of its return value.")]]
-		static float_type unpack_float_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr) noexcept {
-			float_type out = float_type{};
-			if (!unpack_float_at<float_type>(buffer, offset, out)) {
-				if (out_success) *out_success = false;
-				return float_type{};
-			}
-			if (out_success) *out_success = true;
-			return out;
-		}
+		float_type unpack_float_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr) noexcept;
 
 		/**
 		 * \brief Reads a floating-point value, returns it, and advances the offset.
@@ -442,16 +283,7 @@ namespace kir {
 		 */
 		template <typename float_type = float>
 		[[nodiscard("kir::bin::unpack_float_at_r() is pointless without use of its return value.")]]
-		static float_type unpack_float_at_r(size_t& offset, const kir::bytes& buffer, bool* out_success = nullptr) noexcept {
-			float_type out = float_type{};
-			if (!unpack_float_at<float_type>(buffer, offset, out)) {
-				if (out_success) *out_success = false;
-				return float_type{};
-			}
-			offset += sizeof(float_type);
-			if (out_success) *out_success = true;
-			return out;
-		}
+		float_type unpack_float_at_r(size_t& offset, const kir::bytes& buffer, bool* out_success = nullptr) noexcept;
 
 		/**
 		 * \brief Reads a floating-point value from a buffer or throws on failure.
@@ -468,13 +300,7 @@ namespace kir {
 		 */
 		template <typename float_type = float>
 		[[nodiscard("kir::bin::unpack_float_at_e() is pointless without use of its return value.")]]
-		static float_type unpack_float_at_e(const kir::bytes& buffer, const size_t offset) {
-			static_assert(std::is_floating_point<float_type>::value, "kir::bin::unpack_float_at_e() only supports floating point types!");
-			if (offset + sizeof(float_type) > buffer.size()) throw std::invalid_argument("Buffer too small!");
-			float_type out = float_type{};
-			std::memcpy(&out, buffer.data() + offset, sizeof(float_type));
-			return out;
-		}
+		float_type unpack_float_at_e(const kir::bytes& buffer, const size_t offset);
 
 		/**
 		 * \brief Reads a floating-point value, advances the offset, or throws on failure.
@@ -491,11 +317,7 @@ namespace kir {
 		 */
 		template <typename float_type = float>
 		[[nodiscard("kir::bin::unpack_float_at_e() is pointless without use of its return value.")]]
-		static float_type unpack_float_at_e(size_t& offset, const kir::bytes& buffer) {
-			const float_type out = unpack_float_at_e<float_type>(buffer, offset);
-			offset += sizeof(float_type);
-			return out;
-		}
+		float_type unpack_float_at_e(size_t& offset, const kir::bytes& buffer);
 
 		/**
 		 * \brief Writes a string into a buffer at a specific offset.
@@ -512,16 +334,7 @@ namespace kir {
 		 * or the string exceeds the maximum representable length.
 		 */
 		template <typename size_type = uint16_t>
-		static bool pack_str_at(kir::bytes& buffer, const size_t offset, const std::string& str) noexcept {
-			static_assert(std::is_integral<size_type>::value, "kir::bin::pack_str_at() only supports unsigned integral types!");
-			static_assert(!std::is_signed<size_type>::value, "kir::bin::pack_str_at() only supports unsigned integral types!");
-			if ((std::numeric_limits<size_type>::max)() < str.size()) return false;
-			const size_type len = static_cast<size_type>(str.size());
-			if (offset + sizeof(size_type) + len > buffer.size()) return false;
-			std::memcpy(buffer.data() + offset, &len, sizeof(size_type));
-			std::memcpy(buffer.data() + offset + sizeof(size_type), str.data(), len);
-			return true;
-		}
+		bool pack_str_at(kir::bytes& buffer, const size_t offset, const std::string& str) noexcept;
 
 		/**
 		 * \brief Writes a string into a buffer and advances the offset.
@@ -538,13 +351,7 @@ namespace kir {
 		 * or the string exceeds the maximum representable length.
 		 */
 		template <typename size_type = uint16_t>
-		static bool pack_str_at(size_t& offset, kir::bytes& buffer, const std::string& str) noexcept {
-			if (!pack_str_at<size_type>(buffer, offset, str)) {
-				return false;
-			}
-			offset += sizeof(size_type) + str.size();
-			return true;
-		}
+		bool pack_str_at(size_t& offset, kir::bytes& buffer, const std::string& str) noexcept;
 
 		/**
 		 * \brief Appends a string to the end of a byte buffer.
@@ -560,18 +367,7 @@ namespace kir {
 		 * or the string exceeds the maximum representable length.
 		 */
 		template <typename size_type = uint16_t>
-		static bool pack_str(kir::bytes& buffer, const std::string& str) noexcept {
-			static_assert(std::is_integral<size_type>::value, "kir::bin::pack_str() only supports unsigned integral types!");
-			static_assert(!std::is_signed<size_type>::value, "kir::bin::pack_str() only supports unsigned integral types!");
-			if ((std::numeric_limits<size_type>::max)() < str.size()) return false;
-			const size_type len = static_cast<size_type>(str.size());
-			const size_t buffer_len = buffer.size();
-			try { buffer.resize(buffer_len + sizeof(size_type) + len); }
-			catch (...) { return false; }
-			std::memcpy(buffer.data() + buffer_len, &len, sizeof(size_type));
-			std::memcpy(buffer.data() + buffer_len + sizeof(size_type), str.data(), len);
-			return true;
-		}
+		bool pack_str(kir::bytes& buffer, const std::string& str) noexcept;
 
 		/**
 		 * \brief Reads a string from a buffer at a specific offset.
@@ -587,18 +383,7 @@ namespace kir {
 		 * enough data or string allocation fails.
 		 */
 		template <typename size_type = uint16_t>
-		static bool unpack_str_at(const kir::bytes& buffer, const size_t offset, std::string& out) noexcept {
-			static_assert(std::is_integral<size_type>::value, "kir::bin::unpack_str_at() only supports integral types!");
-			static_assert(!std::is_signed<size_type>::value, "kir::bin::unpack_str_at() only supports unsigned types!");
-			if (offset + sizeof(size_type) > buffer.size()) return false;
-			size_type len = size_type{};
-			std::memcpy(&len, buffer.data() + offset, sizeof(size_type));
-			if (offset + sizeof(size_type) + len > buffer.size()) return false;
-			if (out.size() != len) out.resize(len);
-			try { out.assign(reinterpret_cast<const char*>(buffer.data() + offset + sizeof(size_type)), len); }
-			catch (...) { return false; }
-			return true;
-		}
+		bool unpack_str_at(const kir::bytes& buffer, const size_t offset, std::string& out) noexcept;
 
 		/**
 		 * \brief Reads a string from a buffer and advances the offset.
@@ -614,13 +399,7 @@ namespace kir {
 		 * enough data or string allocation fails.
 		 */
 		template <typename size_type = uint16_t>
-		static bool unpack_str_at(size_t& offset, const kir::bytes& buffer, std::string& out) noexcept {
-			if (!unpack_str_at<size_type>(buffer, offset, out)) {
-				return false;
-			}
-			offset += sizeof(size_type) + out.size();
-			return true;
-		}
+		bool unpack_str_at(size_t& offset, const kir::bytes& buffer, std::string& out) noexcept;
 
 		/**
 		 * \brief Writes a trivially copyable class/struct to a buffer and advances the offset.
@@ -639,16 +418,7 @@ namespace kir {
 		 * enough space for the object.
 		 */
 		template <typename class_type>
-		static bool pack_class_at(size_t& offset, kir::bytes& buffer, const class_type& value) noexcept {
-			static_assert(std::is_class<class_type>::value, "kir::bin::pack_class_at() only accepts class or struct types!");
-			static_assert(std::is_trivially_copyable<class_type>::value, "kir::bin::pack_class_at() only accepts types that are trivially copyable!");
-			static_assert(std::is_standard_layout<class_type>::value, "kir::bin::pack_class_at() only accepts types with a standard layout!");
-			static_assert(sizeof(class_type) > 1, "kir::bin::pack_class_at() does not accept empty classes!");
-			if (offset + sizeof(class_type) > buffer.size()) return false;
-			std::memcpy(buffer.data() + offset, &value, sizeof(class_type));
-			offset += sizeof(class_type);
-			return true;
-		}
+		bool pack_class_at(size_t& offset, kir::bytes& buffer, const class_type& value) noexcept;
 
 		/**
 		 * \brief Reads a trivially copyable class/struct from a buffer and advances the offset.
@@ -671,7 +441,276 @@ namespace kir {
 		 * enough data or the requested read size exceeds the object size.
 		 */
 		template <typename class_type>
-		static bool unpack_class_at(size_t& offset, const kir::bytes& buffer, class_type& out, const size_t size_override = 0) noexcept {
+		bool unpack_class_at(size_t& offset, const kir::bytes& buffer, class_type& out, const size_t size_override = 0) noexcept;
+	}
+}
+
+namespace kir {
+	namespace bin {
+		template <typename int_type>
+		bool pack_int_at(kir::bytes& buffer, const size_t offset, const int_type value) noexcept {
+			static_assert(std::is_integral<int_type>::value, "kir::bin::pack_int_at() only supports integral types!");
+			static_assert(sizeof(int_type) < 0xFF, "kir::bin::pack_int_at() only supports types smaller than 0xFF!");
+			if (offset + sizeof(int_type) > buffer.size()) return false;
+			if K_IF_CONSTEXPR (std::is_signed<int_type>::value) {
+				using uint_type = typename std::make_unsigned<int_type>::type;
+				const uint_type unsignedValue = static_cast<uint_type>(value);
+				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
+					buffer[offset + i] = static_cast<kir::byte>((unsignedValue >> (i * 8)) & 0xFF);
+				}
+			}
+			else {
+				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
+					buffer[offset + i] = static_cast<kir::byte>((value >> (i * 8)) & 0xFF);
+				}
+			}
+			return true;
+		}
+		template <typename int_type>
+		bool pack_int_at(size_t& offset, kir::bytes& buffer, const int_type value) noexcept {
+			if (!pack_int_at<int_type>(buffer, offset, value)) {
+				return false;
+			}
+			offset += sizeof(int_type);
+			return true;
+		}
+		template <typename int_type>
+		bool pack_int(kir::bytes& buffer, const int_type value) noexcept {
+			static_assert(std::is_integral<int_type>::value, "kir::bin::pack_int() only supports integral types!");
+			static_assert(sizeof(int_type) < 0xFF, "kir::bin::pack_int() only supports types smaller than 0xFF!");
+			try {
+				buffer.reserve(buffer.size() + sizeof(int_type));
+			}
+			catch (...) { return false; }
+			if K_IF_CONSTEXPR (std::is_signed<int_type>::value) {
+				using uint_type = typename std::make_unsigned<int_type>::type;
+				const uint_type usigned_value = static_cast<uint_type>(value);
+				for (uint8_t i = 0; i < sizeof(uint_type); ++i) {
+					buffer.push_back(static_cast<kir::byte>((usigned_value >> (i * 8)) & 0xFF));
+				}
+			}
+			else {
+				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
+					buffer.push_back(static_cast<kir::byte>((value >> (i * 8)) & 0xFF));
+				}
+			}
+			return true;
+		}
+		template <typename int_type>
+		bool unpack_int_at(const kir::bytes& buffer, const size_t offset, int_type& out) noexcept {
+			static_assert(std::is_integral<int_type>::value, "kir::bin::unpack_int_at() only supports integral types!");
+			static_assert(sizeof(int_type) < 0xFF, "kir::bin::unpack_int_at() only supports types smaller than 0xFF!");
+			if (offset + sizeof(int_type) > buffer.size()) return false;
+			out = int_type{};
+			if K_IF_CONSTEXPR (std::is_signed<int_type>::value) {
+				using uint_type = typename std::make_unsigned<int_type>::type;
+				for (uint8_t i = 0; i < sizeof(uint_type); ++i) {
+					out |= static_cast<int_type>(static_cast<uint_type>(buffer[offset + i]) << (8 * i));
+				}
+			}
+			else {
+				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
+					out |= static_cast<int_type>(buffer[offset + i]) << (8 * i);
+				}
+			}
+			return true;
+		}
+		template <typename int_type>
+		bool unpack_int_at(size_t& offset, const kir::bytes& buffer, int_type& out) noexcept {
+			if (!unpack_int_at<int_type>(buffer, offset, out)) {
+				return false;
+			}
+			offset += sizeof(int_type);
+			return true;
+		}
+		template <typename int_type>
+		int_type unpack_int_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr) noexcept {
+			int_type out = int_type{};
+			if (!unpack_int_at<int_type>(buffer, offset, out)) {
+				if (out_success) *out_success = false;
+				return int_type{};
+			}
+			if (out_success) *out_success = true;
+			return out;
+		}
+		template <typename int_type>
+		int_type unpack_int_at_r(size_t & offset, const kir::bytes & buffer, bool* out_success = nullptr) noexcept {
+			int_type out = int_type{};
+			if (!unpack_int_at<int_type>(buffer, offset, out)) {
+				if (out_success) *out_success = false;
+				return int_type{};
+			}
+			offset += sizeof(int_type);
+			if (out_success) *out_success = true;
+			return out;
+		}
+		template <typename int_type>
+		int_type unpack_int_at_e(const kir::bytes& buffer, const size_t offset) {
+			static_assert(std::is_integral<int_type>::value, "kir::bin::unpack_int_at_e() only supports integral types!");
+			static_assert(sizeof(int_type) < 0xFF, "kir::bin::unpack_int_at_e() only supports types smaller than 0xFF!");
+			if (offset + sizeof(int_type) > buffer.size()) throw std::invalid_argument("Buffer too small!");
+			int_type out = int_type{};
+			if K_IF_CONSTEXPR (std::is_signed<int_type>::value) {
+				using uint_type = typename std::make_unsigned<int_type>::type;
+				for (uint8_t i = 0; i < sizeof(uint_type); ++i) {
+					out |= static_cast<int_type>(static_cast<uint_type>(buffer[offset + i]) << (8 * i));
+				}
+			}
+			else {
+				for (uint8_t i = 0; i < sizeof(int_type); ++i) {
+					out |= static_cast<int_type>(buffer[offset + i]) << (8 * i);
+				}
+			}
+			return out;
+		}
+		template <typename int_type>
+		int_type unpack_int_at_e(size_t& offset, const kir::bytes& buffer) {
+			const int_type out = unpack_int_at_e<int_type>(buffer, offset);
+			offset += sizeof(int_type);
+			return out;
+		}
+		template <typename float_type = float>
+		bool pack_float_at(kir::bytes& buffer, const size_t offset, const float_type value) noexcept {
+			static_assert(std::is_floating_point<float_type>::value, "kir::bin::pack_float_at() only supports floating point types!");
+			if (offset + sizeof(float_type) > buffer.size()) return false;
+			std::memcpy(&buffer[offset], &value, sizeof(float_type));
+			return true;
+		}
+		template <typename float_type = float>
+		bool pack_float_at(size_t& offset, kir::bytes& buffer, const float_type value) noexcept {
+			if (!pack_float_at<float_type>(buffer, offset, value)) {
+				return false;
+			}
+			offset += sizeof(float_type);
+			return true;
+		}
+		template <typename float_type = float>
+		bool pack_float(kir::bytes& buffer, const float_type value) noexcept {
+			static_assert(std::is_floating_point<float_type>::value, "kir::bin::pack_float() only supports floating point types!");
+			const size_t old_size = buffer.size();
+			try {
+				buffer.resize(old_size + sizeof(float_type));
+			}
+			catch (...) { return false; }
+			std::memcpy(&buffer[old_size], &value, sizeof(float_type));
+			return true;
+		}
+		template <typename float_type = float>
+		bool unpack_float_at(const kir::bytes& buffer, const size_t offset, float_type& out) noexcept {
+			static_assert(std::is_floating_point<float_type>::value, "kir::bin::unpack_float_at() only supports floating point types!");
+			if (offset + sizeof(float_type) > buffer.size()) return false;
+			std::memcpy(&out, buffer.data() + offset, sizeof(float_type));
+			return true;
+		}
+		template <typename float_type = float>
+		bool unpack_float_at(size_t& offset, const kir::bytes& buffer, float_type& out) noexcept {
+			if (!unpack_float_at<float_type>(buffer, offset, out)) {
+				return false;
+			}
+			offset += sizeof(float_type);
+			return true;
+		}
+		template <typename float_type = float>
+		float_type unpack_float_at_r(const kir::bytes& buffer, const size_t offset, bool* out_success = nullptr) noexcept {
+			float_type out = float_type{};
+			if (!unpack_float_at<float_type>(buffer, offset, out)) {
+				if (out_success) *out_success = false;
+				return float_type{};
+			}
+			if (out_success) *out_success = true;
+			return out;
+		}
+		template <typename float_type = float>
+		float_type unpack_float_at_r(size_t& offset, const kir::bytes& buffer, bool* out_success = nullptr) noexcept {
+			float_type out = float_type{};
+			if (!unpack_float_at<float_type>(buffer, offset, out)) {
+				if (out_success) *out_success = false;
+				return float_type{};
+			}
+			offset += sizeof(float_type);
+			if (out_success) *out_success = true;
+			return out;
+		}
+		template <typename float_type = float>
+		float_type unpack_float_at_e(const kir::bytes& buffer, const size_t offset) {
+			static_assert(std::is_floating_point<float_type>::value, "kir::bin::unpack_float_at_e() only supports floating point types!");
+			if (offset + sizeof(float_type) > buffer.size()) throw std::invalid_argument("Buffer too small!");
+			float_type out = float_type{};
+			std::memcpy(&out, buffer.data() + offset, sizeof(float_type));
+			return out;
+		}
+		template <typename float_type = float>
+		float_type unpack_float_at_e(size_t& offset, const kir::bytes& buffer) {
+			const float_type out = unpack_float_at_e<float_type>(buffer, offset);
+			offset += sizeof(float_type);
+			return out;
+		}
+		template <typename size_type = uint16_t>
+		bool pack_str_at(kir::bytes& buffer, const size_t offset, const std::string& str) noexcept {
+			static_assert(std::is_integral<size_type>::value, "kir::bin::pack_str_at() only supports unsigned integral types!");
+			static_assert(!std::is_signed<size_type>::value, "kir::bin::pack_str_at() only supports unsigned integral types!");
+			if ((std::numeric_limits<size_type>::max)() < str.size()) return false;
+			const size_type len = static_cast<size_type>(str.size());
+			if (offset + sizeof(size_type) + len > buffer.size()) return false;
+			std::memcpy(buffer.data() + offset, &len, sizeof(size_type));
+			std::memcpy(buffer.data() + offset + sizeof(size_type), str.data(), len);
+			return true;
+		}
+		template <typename size_type = uint16_t>
+		bool pack_str_at(size_t& offset, kir::bytes& buffer, const std::string& str) noexcept {
+			if (!pack_str_at<size_type>(buffer, offset, str)) {
+				return false;
+			}
+			offset += sizeof(size_type) + str.size();
+			return true;
+		}
+		template <typename size_type = uint16_t>
+		bool pack_str(kir::bytes& buffer, const std::string& str) noexcept {
+			static_assert(std::is_integral<size_type>::value, "kir::bin::pack_str() only supports unsigned integral types!");
+			static_assert(!std::is_signed<size_type>::value, "kir::bin::pack_str() only supports unsigned integral types!");
+			if ((std::numeric_limits<size_type>::max)() < str.size()) return false;
+			const size_type len = static_cast<size_type>(str.size());
+			const size_t buffer_len = buffer.size();
+			try { buffer.resize(buffer_len + sizeof(size_type) + len); }
+			catch (...) { return false; }
+			std::memcpy(buffer.data() + buffer_len, &len, sizeof(size_type));
+			std::memcpy(buffer.data() + buffer_len + sizeof(size_type), str.data(), len);
+			return true;
+		}
+		template <typename size_type = uint16_t>
+		bool unpack_str_at(const kir::bytes& buffer, const size_t offset, std::string& out) noexcept {
+			static_assert(std::is_integral<size_type>::value, "kir::bin::unpack_str_at() only supports integral types!");
+			static_assert(!std::is_signed<size_type>::value, "kir::bin::unpack_str_at() only supports unsigned types!");
+			if (offset + sizeof(size_type) > buffer.size()) return false;
+			size_type len = size_type{};
+			std::memcpy(&len, buffer.data() + offset, sizeof(size_type));
+			if (offset + sizeof(size_type) + len > buffer.size()) return false;
+			if (out.size() != len) out.resize(len);
+			try { out.assign(reinterpret_cast<const char*>(buffer.data() + offset + sizeof(size_type)), len); }
+			catch (...) { return false; }
+			return true;
+		}
+		template <typename size_type = uint16_t>
+		bool unpack_str_at(size_t& offset, const kir::bytes& buffer, std::string& out) noexcept {
+			if (!unpack_str_at<size_type>(buffer, offset, out)) {
+				return false;
+			}
+			offset += sizeof(size_type) + out.size();
+			return true;
+		}
+		template <typename class_type>
+		bool pack_class_at(size_t& offset, kir::bytes& buffer, const class_type& value) noexcept {
+			static_assert(std::is_class<class_type>::value, "kir::bin::pack_class_at() only accepts class or struct types!");
+			static_assert(std::is_trivially_copyable<class_type>::value, "kir::bin::pack_class_at() only accepts types that are trivially copyable!");
+			static_assert(std::is_standard_layout<class_type>::value, "kir::bin::pack_class_at() only accepts types with a standard layout!");
+			static_assert(sizeof(class_type) > 1, "kir::bin::pack_class_at() does not accept empty classes!");
+			if (offset + sizeof(class_type) > buffer.size()) return false;
+			std::memcpy(buffer.data() + offset, &value, sizeof(class_type));
+			offset += sizeof(class_type);
+			return true;
+		}
+		template <typename class_type>
+		bool unpack_class_at(size_t& offset, const kir::bytes& buffer, class_type& out, const size_t size_override = 0) noexcept {
 			static_assert(std::is_class<class_type>::value, "kir::bin::unpack_class_at() only accepts class or struct types!");
 			static_assert(std::is_trivially_copyable<class_type>::value, "kir::bin::unpack_class_at() only accepts types that are trivially copyable!");
 			static_assert(std::is_standard_layout<class_type>::value, "kir::bin::unpack_class_at() only accepts types with a standard layout!");

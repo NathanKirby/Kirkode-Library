@@ -43,7 +43,27 @@ namespace kir {
 		 *
 		 * \return true if successful, false if otherwise.
 		 */
+		bool add_whitelist(const std::string& whitelist, const uint8_t list_id) noexcept;
+
+		/**
+		 * \brief Adds a whitelist to the string cleaning logic with a given ID.
+		 *
+		 * \param list_id: The ID for the added whitelist.
+		 * \param whitelist: The list of chars you want to be whitelisted.
+		 *
+		 * \return true if successful, false if otherwise.
+		 */
 		bool add_whitelist(std::string&& whitelist, const uint8_t list_id) noexcept;
+
+		/**
+		 * \brief Adds a blacklist to the string cleaning logic with a given ID.
+		 *
+		 * \param list_id: The ID for the added blacklist.
+		 * \param blacklist: The list of chars you want to be blacklisted.
+		 *
+		 * \return true if successful, false if otherwise.
+		 */
+		bool add_blacklist(const std::string& blacklist, const uint8_t list_id) noexcept;
 
 		/**
 		 * \brief Adds a blacklist to the string cleaning logic with a given ID.
@@ -84,6 +104,82 @@ namespace kir {
 		 * \return true if successful, false if otherwise.
 		 */
 		bool clean_with_preset(std::string& string, const str_preset preset, size_t* out_trimmed = nullptr) noexcept;
+
+		/**
+		 * \brief Splits a string in to parts using a string delimiter.
+		 * 
+		 * \param input: The string to split.
+		 * \param delimiter: The string to split the input at.
+		 * \param out_pars: The split parts.
+		 * 
+		 * \return true if successful, false if otherwise.
+		 */
+		bool split(const std::string& input, const std::string& delimiter, std::vector<std::string>& out_parts) noexcept;
+
+		/**
+		 * \brief Splits a string in to parts using a char delimiter.
+		 * 
+		 * \param input: The string to split.
+		 * \param delimiter: The char to split the input at.
+		 * \param out_pars: The split parts.
+		 * 
+		 * \return true if successful, false if otherwise.
+		 */
+		bool split(const std::string& input, const char delimiter, std::vector<std::string>& out_parts) noexcept;
+		
+		/**
+		 * \brief Checks if a string contains a char.
+		 * 
+		 * \param string: String to check.
+		 * \param key: Char to look for.
+		 * 
+		 * \return True if key exists in string, else if otherwise.
+		 */
+		bool contains(const std::string& string, const char key) noexcept;
+
+		/**
+		 * \brief Checks if a string contains another string.
+		 * 
+		 * \param string: String to check.
+		 * \param key: String to look for.
+		 * 
+		 * \return True if key exists in string, else if otherwise.
+		 */
+		bool contains(const std::string& string, const std::string& key) noexcept;
+		
+		/**
+		 * \brief Changes every uppercase letter char to lowercase.
+		 * 
+		 * \param string: Input string to edit.
+		 */
+		void to_lowercase(std::string& string) noexcept;
+
+		/**
+		 * \brief Changes every uppercase letter char to lowercase.
+		 * 
+		 * \param input: The reference string to make a lowercase copy of.
+		 * 
+		 * \return A copy of 'input' with all chars set to lowercase.
+		 */
+		[[nodiscard("kir::str::to_lowercase() is pointless without use of its return value.")]]
+		std::string to_lowercase(const std::string& input) noexcept;
+
+		/**
+		 * \brief Changes every lowercase letter char to uppercase.
+		 * 
+		 * \param string: Input string to edit.
+		 */
+		void to_uppercase(std::string& string) noexcept;
+
+		/**
+		 * \brief Changes every lowercase letter char to uppercase.
+		 * 
+		 * \param input: The reference string to make an uppercase copy of.
+		 * 
+		 * \return A copy of 'input' with all letter chars set to uppercase.
+		 */
+		[[nodiscard("kir::str::to_uppercase() is pointless without use of its return value.")]]
+		std::string to_uppercase(const std::string& input) noexcept;
 
 		/**
 		 * \brief Checks if a string is a valid Base64 encoded string.
@@ -211,8 +307,8 @@ namespace kir {
 		 *
 		 * \return The uppercase version of the character, or the original character if it is not a lowercase letter.
 		 */
-		[[nodiscard("kir::str::to_uppercase() is pointless without use of its return value.")]]
-		char to_uppercase(const char c) noexcept;
+		[[nodiscard("kir::str::to_uppercase_letter() is pointless without use of its return value.")]]
+		char to_uppercase_letter(const char c) noexcept;
 
 		/**
 		 * \brief Converts a character to its lowercase equivalent if it is an uppercase letter.
@@ -223,50 +319,14 @@ namespace kir {
 		 *
 		 * \return The lowercase version of the character, or the original character if it is not an uppercase letter.
 		 */
-		[[nodiscard("kir::str::to_lowercase() is pointless without use of its return value.")]]
-		char to_lowercase(const char c) noexcept;
-
-		/**
-		 * \brief Converts a string to an integral value.
-		 *
-		 * \tparam int_type: Integral type to convert to.
-		 *
-		 * \param string: The string to convert.
-		 * \param out: Output integral variable for converted value.
-		 *
-		 * \return true if successfully converted string to integral value, false if otherwise.
-		 */
-		template <typename int_type>
-		static bool to_int(const std::string& string, int_type& out) noexcept {
-			static_assert(std::is_integral<int_type>::value, "kir::str::to_int() only supports integral types!");
-			out = int_type{};
-			constexpr bool is_signed = std::is_signed<int_type>::value;
-			if (!is_digits_only(string, is_signed)) return false;
-#if KIR_CPP_STD < 201703L
-			if (is_signed) {
-#else
-			if constexpr (is_signed) {
-#endif
-				int64_t i = 0;
-				try { i = std::stoll(string); }
-				catch (...) { return false; }
-				if (i > (std::numeric_limits<int_type>::max)()) return false;
-				if (i < (std::numeric_limits<int_type>::min)()) return false;
-				out = static_cast<int_type>(i);
-			}
-			else {
-				uint64_t i = 0;
-				try { i = std::stoull(string); }
-				catch (...) { return false; }
-				if (i > (std::numeric_limits<int_type>::max)()) return false;
-				out = static_cast<int_type>(i);
-			}
-			return true;
-		}
+		[[nodiscard("kir::str::to_lowercase_letter() is pointless without use of its return value.")]]
+		char to_lowercase_letter(const char c) noexcept;
 
 		/**
 		 * \brief Converts an integral value to a string.
 		 *
+		 * \note Enum and boolean types are accepted and propertly handled by this function.
+		 * 
 		 * \tparam int_type: Integral type to convert from.
 		 *
 		 * \param in: The integral value to convert from.
@@ -275,52 +335,171 @@ namespace kir {
 		 * \return true if successfully converted integral value to string, false if otherwise.
 		 */
 		template <typename int_type>
-		static bool convert_from_int(const int_type in, std::string& out) noexcept {
-			static_assert(std::is_integral<int_type>::value, "kir::str::convert_from_int() only supports integral types!");
-			const bool is_negative = in < int_type{};
-			uint8_t digit_count = 0; {
+		bool int_to_str(const int_type in, std::string& out) noexcept;
+
+		/**
+		 * \brief Converts a char array into an integral value.
+		 *
+		 * \tparam int_type: Integral type to convert to.
+		 *
+		 * \param in: The char array to convert.
+		 * \param out: Output integral variable for converted value.
+		 *
+		 * \return true if successfully converted char array to integral value, false if otherwise.
+		 */
+		template <typename int_type>
+		bool to_int(const char* in, int_type& out) noexcept;
+
+		/**
+		 * \brief Converts a string into an integral value.
+		 *
+		 * \tparam int_type: Integral type to convert to.
+		 *
+		 * \param in: The string to convert.
+		 * \param out: Output integral variable for converted value.
+		 *
+		 * \return true if successfully converted string to integral value, false if otherwise.
+		 */
+		template <typename int_type>
+		bool to_int(const std::string& in, int_type& out) noexcept;
+
+		/**
+		 * \brief Converts a char into an integral value.
+		 *
+		 * \tparam int_type: Integral type to convert to.
+		 *
+		 * \param in: The char to convert.
+		 * \param out: Output integral variable for converted value.
+		 *
+		 * \return true if successfully converted char to integral value, false if otherwise.
+		 */
+		template <typename int_type>
+		bool to_int(const char in, int_type& out) noexcept;
+	}
+}
+
+namespace kir {
+	namespace str {
+		namespace _internal {
+			template <typename int_type>
+			bool internal_convert_to_str(const int_type in, std::string& out, std::false_type) noexcept {
+				const bool is_negative = in < int_type{};
+				uint8_t digit_count = 0; {
+					using uint_type = typename std::make_unsigned<int_type>::type;
+					uint_type abs_value = is_negative
+						? static_cast<uint_type>(0) - static_cast<uint_type>(in)
+						: static_cast<uint_type>(in);
+					do {
+						++digit_count;
+						abs_value /= 10;
+					} while (abs_value != 0);
+				}
+				const size_t outSize = static_cast<size_t>(digit_count) + (is_negative ? 1u : 0u);
+				try { out.resize(outSize); }
+				catch (...) { return false; }
 				using uint_type = typename std::make_unsigned<int_type>::type;
 				uint_type abs_value = is_negative
 					? static_cast<uint_type>(0) - static_cast<uint_type>(in)
 					: static_cast<uint_type>(in);
-				do {
-					++digit_count;
+				size_t pos = outSize;
+				for (uint8_t i = 0; i < digit_count; ++i) {
+					--pos;
+					out[pos] = static_cast<char>((abs_value % 10) + '0');
 					abs_value /= 10;
-				} while (abs_value != 0);
+				}
+				if (is_negative) out[0] = '-';
+				return true;
 			}
-			const size_t outSize = static_cast<size_t>(digit_count) + (is_negative ? 1u : 0u);
-			try { out.resize(outSize); }
-			catch (...) { return false; }
-			using uint_type = typename std::make_unsigned<int_type>::type;
-			uint_type abs_value = is_negative
-				? static_cast<uint_type>(0) - static_cast<uint_type>(in)
-				: static_cast<uint_type>(in);
-			size_t pos = outSize;
-			for (uint8_t i = 0; i < digit_count; ++i) {
-				--pos;
-				out[pos] = static_cast<char>((abs_value % 10) + '0');
-				abs_value /= 10;
+			template <typename enum_type>
+			bool internal_convert_to_str(const enum_type in, std::string& out, std::true_type) noexcept {
+				using underlying_type = typename std::underlying_type<enum_type>::type;
+				return internal_convert_to_str<underlying_type>(static_cast<underlying_type>(in), out, std::false_type{});
 			}
-			if (is_negative) out[0] = '-';
+			template <typename int_type>
+			bool internal_to_int(const char* in, int_type& out, std::true_type) noexcept {
+				const bool sign_found = in[0] == '-';
+				if (sign_found) ++in;
+				uint8_t digit_count = 0;
+				for (; digit_count < 20; ++digit_count) {
+					const char c = in[digit_count];
+					if (c == '\0') break;
+					if (!is_digit(c)) {
+						std::cout << static_cast<uint32_t>(in[digit_count]) << std::endl;
+						return false;
+					}
+				}
+				if (digit_count == 0) return false;
+				using uint_type = typename std::make_unsigned<int_type>::type;
+				const uint_type max_value = sign_found ? (std::numeric_limits<int_type>::min)() * -1 : (std::numeric_limits<int_type>::max)();
+				for (uint8_t i = 0; i < digit_count; ++i) {
+					uint_type value = static_cast<uint_type>(in[i]) - 48;
+					if (value == 0) continue;
+					for (uint8_t f = digit_count - i; f > 1; --f) {
+						value *= 10;
+					}
+					if (max_value - out < value) return false;
+					out += value;
+				}
+				if (sign_found) out *= -1;
+				return true;
+			}
+			template <typename int_type>
+			bool internal_to_int(const char* in, int_type& out, std::false_type) noexcept {
+				uint8_t digit_count = 0;
+				for (; digit_count < 20; ++digit_count) {
+					const char c = in[digit_count];
+					if (c == '\0') break;
+					if (!is_digit(c)) return false;
+				}
+				if (digit_count == 0) return false;
+				const int_type max_value = (std::numeric_limits<int_type>::max)();
+				for (uint8_t i = 0; i < digit_count; ++i) {
+					int_type value = static_cast<int_type>(in[i]) - 48;
+					if (value == 0) continue;
+					for (uint8_t f = digit_count - i; f > 1; --f) {
+						value *= 10;
+					}
+					if (max_value - out < value) return false;
+					out += value;
+				}
+				return true;
+			}
+		}
+	}
+}
+
+namespace kir {
+	namespace str {
+		template <typename int_type>
+		bool int_to_str(const int_type in, std::string& out) noexcept {
+			static_assert(
+				std::is_integral<int_type>::value || std::is_enum<int_type>::value, 
+				"kir::str::int_to_str() only supports integral and enum type!"
+			);
+			return _internal::internal_convert_to_str(in, out, std::is_enum<int_type>{});
+		}
+		template <typename int_type>
+		bool to_int(const char* in, int_type& out) noexcept {
+			static_assert(std::is_integral<int_type>::value, "kir::str::to_int() only supports integral types!");
+			out = int_type{};
+			if (!in || in[0] == '\0') return false;
+			return _internal::internal_to_int(in, out, std::is_signed<int_type>{});
+		}
+		template <typename int_type>
+		bool to_int(const std::string& in, int_type& out) noexcept {
+			static_assert(std::is_integral<int_type>::value, "kir::str::to_int() only supports integral types!");
+			out = int_type{};
+			if (in.empty()) return false;
+			return _internal::internal_to_int(in.c_str(), out, std::is_signed<int_type>{});
+		}
+		template <typename int_type>
+		bool to_int(const char in, int_type& out) noexcept {
+			static_assert(std::is_integral<int_type>::value, "kir::str::to_int() only supports integral types!");
+			if (is_digit(in)) {
+			out = static_cast<int_type>(static_cast<uint8_t>(in) - 48);
 			return true;
 		}
-
-		/**
-		 * \brief Converts an enum value to a string.
-		 *
-		 * \tparam enum_type: Enum type to convert from.
-		 *
-		 * \param in: The enum value to convert from.
-		 * \param out: Output string for converted value.
-		 *
-		 * \return true if successfully converted enum value to string, false if otherwise.
-		 */
-		template <typename enum_type>
-		static bool convert_from_enum(const enum_type in, std::string & out) noexcept {
-			static_assert(!std::is_integral<enum_type>::value, "kir::str::convert_from_enum() only supports enum types! Use kir::str::convert_from_int().");
-			static_assert(std::is_enum<enum_type>::value, "kir::str::convert_from_enum() only supports enum types!");
-			using underlying_type = typename std::underlying_type<enum_type>::type;
-			return convert_from_int<underlying_type>(static_cast<underlying_type>(in), out);
+		return false;
 		}
 	}
 }
