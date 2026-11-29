@@ -4,8 +4,8 @@
 // KIRKODE LIBRARY
 // =========================================================================================
 
-// Version: 2.8
-// Updated: August 20th, 2026
+// Version: 2.9
+// Updated: November 28th, 2026
 
 // #include <kirkode_types.h> -> Lightweight header to include in header files.
 // #include <kirkode.h> -------> Full include header for source files.
